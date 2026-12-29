@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMEI Checker — Validate IMEI & Check Digit (Luhn) Free</title>
+<meta name="description" content="Free IMEI checker: validate a 15-digit IMEI with the Luhn algorithm, calculate the correct check digit and split TAC and serial. Runs locally in your browser, nothing is sent.">
+<meta property="og:title" content="IMEI Checker — Luhn Validation & Check Digit">
+<meta property="og:description" content="Validate an IMEI locally in your browser. No data leaves your device.">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;background:#0b1020;color:#eef2ff}
+main{max-width:760px;margin:0 auto;padding:40px 18px 60px}.card{background:#141b33;border:1px solid #26325c;border-radius:18px;padding:26px}
+h1{font-size:2rem;line-height:1.15;margin:.2em 0}.sub{color:#aebadd;line-height:1.6}
+label{font-weight:700;display:block;margin:22px 0 8px}input{width:100%;font-size:1.25rem;letter-spacing:.08em;padding:15px;border-radius:12px;border:1px solid #3a4a80;background:#0b1020;color:#fff}
+.count{color:#8fa0cc;font-size:.9rem;margin-top:6px}button{margin-top:16px;width:100%;padding:15px;border:0;border-radius:12px;background:#22c55e;color:#04150a;font-size:1.05rem;font-weight:800;cursor:pointer}
+#result{display:none;margin-top:20px;padding:18px;border-radius:12px;line-height:1.7}.good{background:#0d2b1a;border:1px solid #22c55e}.bad{background:#33131a;border:1px solid #f43f5e}
+code{font-size:1.1rem;word-break:break-all}.note{color:#aebadd;line-height:1.65;margin-top:22px}a{color:#7dd3fc}
+.cta{display:block;text-align:center;margin-top:22px;padding:14px;border-radius:12px;background:#1d2a52;color:#fff;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body><main><div class="card">
+<p><strong>AbdoServer free tools</strong></p>
+<h1>IMEI Checker — Luhn validation &amp; check digit</h1>
+<p class="sub">Enter a 15-digit IMEI to verify its check digit, or 14 digits to calculate the missing check digit. Everything runs locally in your browser — the IMEI is never sent anywhere.</p>
+<label for="imei">IMEI number</label>
+<input id="imei" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="35xxxxxxxxxxxxx">
+<div class="count"><span id="count">0</span> / 15 digits</div>
+<button id="check" type="button">Check IMEI</button>
+<div id="result" role="status"></div>
+<p class="note"><strong>Important:</strong> a valid Luhn check digit only means the number is typed correctly. It does <em>not</em> prove the phone is clean, unlocked, not blacklisted, or that the IMEI belongs to that device. For a full IMEI report (model, carrier, blacklist/FMI status), use a trusted check service.</p>
+<a class="cta" href="https://abdoserver.com/?utm_source=github&utm_medium=referral&utm_campaign=imei-checker">Full IMEI &amp; GSM services at AbdoServer →</a>
+</div></main>
+<script src="imei.js"></script>
+<script>
+var input=document.getElementById('imei'),count=document.getElementById('count'),result=document.getElementById('result');
+input.addEventListener('input',function(){var v=ImeiTool.clean(input.value).replace(/\D/g,'').slice(0,15);input.value=v;count.textContent=v.length;});
+document.getElementById('check').addEventListener('click',function(){
+  var r=ImeiTool.analyse(input.value);result.style.display='block';
+  if(r.error){result.className='bad';result.innerHTML='Please enter 14 or 15 digits only.';return;}
+  if(!r.complete){result.className='good';result.innerHTML='Calculated check digit: <strong>'+r.checkDigit+'</strong><br>Complete IMEI: <code>'+r.imei+'</code><br>TAC: <code>'+r.tac+'</code> · Serial: <code>'+r.serial+'</code>';return;}
+  if(r.ok){result.className='good';result.innerHTML='<strong>Valid IMEI format ✓</strong><br><code>'+r.imei+'</code><br>TAC: <code>'+r.tac+'</code> · Serial: <code>'+r.serial+'</code> · Check digit: <code>'+r.checkDigit+'</code>';}
+  else{result.className='bad';result.innerHTML='<strong>Invalid check digit ✗</strong><br>Expected check digit: <strong>'+r.expectedCheckDigit+'</strong><br>Corrected number: <code>'+r.corrected+'</code><br>Check the IMEI on the device again — one digit may be mistyped.';}
+});
+</script>
+</body></html>
